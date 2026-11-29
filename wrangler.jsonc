@@ -1,0 +1,19 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "tai-labo-techblog",
+	"compatibility_date": "2026-11-29",
+	// Astro が出力した静的ファイル（dist/）をそのまま配信する。Worker のコードは持たない。
+	"assets": {
+		"directory": "./dist",
+		"not_found_handling": "404-page"
+	},
+	// techblog.tai-labo.com を Custom Domain として割り当てる（DNS レコードと証明書は Cloudflare が自動で作る）
+	"routes": [
+		{
+			"pattern": "techblog.tai-labo.com",
+			"custom_domain": true
+		}
+	],
+	// ブランチや PR ごとのプレビュー URL（<version>-tai-labo-techblog.<subdomain>.workers.dev）を有効にする
+	"preview_urls": true
+}

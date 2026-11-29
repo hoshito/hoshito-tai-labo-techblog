@@ -1,0 +1,38 @@
+---
+import { GITHUB_URL, MAIN_SITE_URL, SITE_AUTHOR } from '../consts';
+
+const today = new Date();
+---
+
+<footer>
+	<p class="copyright">&copy; {today.getFullYear()} {SITE_AUTHOR}</p>
+	<div class="links">
+		<a href={MAIN_SITE_URL}>tai-labo.com</a>
+		<a href={GITHUB_URL} target="_blank" rel="noopener">GitHub</a>
+		<a href="/rss.xml">RSS</a>
+	</div>
+</footer>
+<style>
+	footer {
+		padding: 2em 1em 6em 1em;
+		background: linear-gradient(var(--gray-gradient)) no-repeat;
+		color: rgb(var(--gray));
+		text-align: center;
+	}
+	.copyright {
+		margin: 0;
+	}
+	.links {
+		display: flex;
+		justify-content: center;
+		gap: 1.5em;
+		margin-top: 1em;
+	}
+	.links a {
+		text-decoration: none;
+		color: rgb(var(--gray));
+	}
+	.links a:hover {
+		color: rgb(var(--gray-dark));
+	}
+</style>

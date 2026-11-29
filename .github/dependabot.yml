@@ -1,0 +1,19 @@
+version: 2
+updates:
+  # npm の依存関係を毎週まとめて更新する PR を作る
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      timezone: Asia/Tokyo
+    groups:
+      astro:
+        patterns:
+          - 'astro'
+          - '@astrojs/*'
+      dependencies:
+        patterns:
+          - '*'
+        exclude-patterns:
+          - 'astro'
+          - '@astrojs/*'
