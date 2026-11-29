@@ -1,0 +1,27 @@
+---
+import { GITHUB_URL, MAIN_SITE_URL } from '../consts';
+import { alternatesFor, type Lang, useTranslations } from '../i18n/ui';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+interface Props {
+	lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<BaseLayout
+	title={t('nav.about')}
+	description={t('about.description')}
+	lang={lang}
+	alternates={alternatesFor('/about/')}
+>
+	<h1>{t('nav.about')}</h1>
+	<!-- TODO: 自己紹介を書く（文言は src/i18n/ui.ts の about.body） -->
+	<p>{t('about.body')}</p>
+	<ul>
+		<li><a href={MAIN_SITE_URL}>tai-labo.com</a></li>
+		<li><a href={GITHUB_URL}>GitHub</a></li>
+	</ul>
+</BaseLayout>

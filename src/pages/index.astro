@@ -1,78 +1,76 @@
 ---
+// トップ（/）は言語の選択ページ。言語による自動の振り分けはしない
 import BaseHead from '../components/BaseHead.astro';
-import Footer from '../components/Footer.astro';
-import FormattedDate from '../components/FormattedDate.astro';
-import Header from '../components/Header.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
-import { getPublishedPosts } from '../utils/posts';
-
-const recentPosts = (await getPublishedPosts()).slice(0, 5);
+import { SITE_TITLE } from '../consts';
+import { alternatesFor, LANG_LABELS, LANGS, localizePath, useTranslations } from '../i18n/ui';
 ---
 
 <!doctype html>
-<html lang="ja">
+<html lang="en">
 	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+		<BaseHead
+			title={SITE_TITLE}
+			description={`${useTranslations('en')('site.description')} / ${useTranslations('ja')('site.description')}`}
+			lang="en"
+			alternates={alternatesFor('/')}
+			xDefault="/"
+		/>
 		<style>
-			.lead {
-				margin-bottom: 2.5em;
+			main {
+				min-height: 70vh;
+				display: flex;
+				flex-direction: column;
+				justify-content: center;
+				text-align: center;
 			}
-			.posts {
-				list-style: none;
-				margin: 0;
-				padding: 0;
+			h1 {
+				margin-bottom: 1.5em;
 			}
-			.posts li {
-				padding: 1em 0;
-				border-bottom: 1px solid rgb(var(--gray-light));
+			.choices {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 1.5em;
+				justify-content: center;
 			}
-			.posts a {
+			.choices a {
+				flex: 1 1 260px;
+				max-width: 320px;
+				padding: 1.5em;
+				border-radius: 12px;
+				background: white;
+				box-shadow: var(--box-shadow);
+				color: rgb(var(--gray-dark));
 				text-decoration: none;
+				transition: transform 0.15s ease;
 			}
-			.posts .post-title {
+			.choices a:hover {
+				transform: translateY(-2px);
+			}
+			.choices .label {
 				display: block;
-				color: rgb(var(--black));
+				margin-bottom: 0.5em;
+				color: var(--accent);
+				font-size: 1.4em;
 				font-weight: 700;
 			}
-			.posts a:hover .post-title {
-				color: var(--accent);
-			}
-			.posts .date {
-				color: rgb(var(--gray));
+			.choices .description {
 				font-size: 0.85em;
-			}
-			.more {
-				margin-top: 1.5em;
 			}
 		</style>
 	</head>
 	<body>
-		<Header />
 		<main>
 			<h1>{SITE_TITLE}</h1>
-			<p class="lead">{SITE_DESCRIPTION}</p>
-
-			<h2>新着記事</h2>
-			{
-				recentPosts.length === 0 ? (
-					<p>まだ記事はありません。</p>
-				) : (
-					<ul class="posts">
-						{recentPosts.map((post) => (
-							<li>
-								<a href={`/blog/${post.id}/`}>
-									<span class="post-title">{post.data.title}</span>
-									<span class="date">
-										<FormattedDate date={post.data.pubDate} />
-									</span>
-								</a>
-							</li>
-						))}
-					</ul>
-				)
-			}
-			<p class="more"><a href="/blog/">記事一覧へ →</a></p>
+			<div class="choices">
+				{
+					LANGS.map((lang) => (
+						<a href={localizePath(lang, '/')} hreflang={lang} lang={lang}>
+							<span class="label">{LANG_LABELS[lang]}</span>
+							<span class="description">{useTranslations(lang)('site.description')}</span>
+						</a>
+					))
+				}
+			</div>
 		</main>
-		<Footer />
 	</body>
 </html>

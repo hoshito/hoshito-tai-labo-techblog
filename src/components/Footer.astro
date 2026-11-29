@@ -1,6 +1,12 @@
 ---
 import { GITHUB_URL, MAIN_SITE_URL, SITE_AUTHOR } from '../consts';
+import { type Lang, localizePath } from '../i18n/ui';
 
+interface Props {
+	lang: Lang;
+}
+
+const { lang } = Astro.props;
 const today = new Date();
 ---
 
@@ -9,7 +15,7 @@ const today = new Date();
 	<div class="links">
 		<a href={MAIN_SITE_URL}>tai-labo.com</a>
 		<a href={GITHUB_URL} target="_blank" rel="noopener">GitHub</a>
-		<a href="/rss.xml">RSS</a>
+		<a href={localizePath(lang, '/rss.xml')}>RSS</a>
 	</div>
 </footer>
 <style>

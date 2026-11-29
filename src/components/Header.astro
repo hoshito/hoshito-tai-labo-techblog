@@ -1,21 +1,51 @@
 ---
 import { GITHUB_URL, MAIN_SITE_URL, SITE_TITLE } from '../consts';
+import {
+	type Alternates,
+	type Lang,
+	LANG_LABELS,
+	LANGS,
+	localizePath,
+	useTranslations,
+} from '../i18n/ui';
 import HeaderLink from './HeaderLink.astro';
+
+interface Props {
+	lang: Lang;
+	/** このページの各言語版のパス。翻訳がない言語はその言語のトップへ案内する */
+	alternates?: Alternates;
+}
+
+const { lang, alternates = {} } = Astro.props;
+const t = useTranslations(lang);
+const otherLangs = LANGS.filter((l) => l !== lang);
 ---
 
 <header>
 	<nav>
 		<h2>
-			<a href="/">{SITE_TITLE}</a>
+			<a href={localizePath(lang, '/')}>{SITE_TITLE}</a>
 		</h2>
 		<div class="internal-links">
-			<HeaderLink href="/">ホーム</HeaderLink>
-			<HeaderLink href="/blog">記事一覧</HeaderLink>
-			<HeaderLink href="/about">About</HeaderLink>
+			<HeaderLink href={localizePath(lang, '/')}>{t('nav.home')}</HeaderLink>
+			<HeaderLink href={localizePath(lang, '/blog/')}>{t('nav.blog')}</HeaderLink>
+			<HeaderLink href={localizePath(lang, '/about/')}>{t('nav.about')}</HeaderLink>
 		</div>
-		<div class="social-links">
-			<a href={MAIN_SITE_URL}>tai-labo.com</a>
-			<a href={GITHUB_URL} target="_blank" rel="noopener">
+		<div class="side-links">
+			{
+				otherLangs.map((l) => (
+					<a
+						class="lang-switch"
+						href={alternates[l] ?? localizePath(l, '/')}
+						hreflang={l}
+						lang={l}
+					>
+						{LANG_LABELS[l]}
+					</a>
+				))
+			}
+			<a class="external" href={MAIN_SITE_URL}>tai-labo.com</a>
+			<a class="external" href={GITHUB_URL} target="_blank" rel="noopener">
 				<span class="sr-only">GitHub</span>
 				<svg viewBox="0 0 16 16" aria-hidden="true" width="28" height="28">
 					<path
@@ -59,20 +89,21 @@ import HeaderLink from './HeaderLink.astro';
 		text-decoration: none;
 		border-bottom-color: var(--accent);
 	}
-	.social-links,
-	.social-links a {
+	.side-links,
+	.side-links a {
 		display: flex;
 		align-items: center;
 	}
-	.social-links a {
+	.side-links a {
 		font-size: 0.85em;
 	}
+	.lang-switch {
+		color: var(--accent);
+	}
 	@media (max-width: 720px) {
-		h2 {
-			display: none;
-		}
-		.social-links {
-			display: none;
+		h2,
+		.external {
+			display: none !important;
 		}
 	}
 </style>

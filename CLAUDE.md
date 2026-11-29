@@ -19,13 +19,19 @@ npm run build
 
 ## 構成
 
-- 記事: `src/content/blog/*.md`（MDX も可）。frontmatter の形式は `src/content.config.ts` で定義している
-- 記事一覧の取得は `src/utils/posts.ts` の `getPublishedPosts()` を使う（本番では `draft: true` を除外する）
+日英の 2 言語で公開している。URL は日英とも言語の接頭辞付き（`/ja/...`、`/en/...`）で、トップ（`/`）は言語の選択ページ。
+
+- 記事: `src/content/blog/<ja|en>/*.md`（MDX も可）。frontmatter の形式は `src/content.config.ts` で定義している
+- 言語の一覧と画面の文言: `src/i18n/ui.ts`。画面に出す文字列はページに直書きせず、ここの辞書に日英両方を足して `useTranslations()` で引く
+- サイト内のリンクは `localizePath(lang, '/blog/')` で作る（言語の接頭辞を手で書かない）
+- ページの中身は `src/views/` に言語共通で書き、`src/pages/ja/` と `src/pages/en/` には `lang` を渡すだけの薄いファイルを置く。ページを足すときは両方に置く
+- 記事の取得は `src/utils/posts.ts`（`getPublishedPosts(lang)` は本番で `draft: true` を除外する）
 - サイト名やリンク先: `src/consts.ts`
 - 公開: `main` に push すると Cloudflare Workers Builds がビルドしてデプロイする。他のブランチはプレビュー URL にアップロードされる
 
 ## 記事の書き方
 
-- ファイル名がそのまま URL になる（`src/content/blog/hello-techblog.md` → `/blog/hello-techblog/`）。英小文字とハイフンで付ける
+- 置き場所とファイル名がそのまま URL になる（`src/content/blog/ja/hello-techblog.md` → `/ja/blog/hello-techblog/`）。ファイル名は英小文字とハイフンで付ける
+- 日英で同じファイル名にすると翻訳ペアになり、記事ページに言語の切り替えリンクと hreflang が付く。片方の言語だけの記事も公開できる
 - frontmatter の必須項目は `title`、`description`、`pubDate`（`2026-11-29` の形式）
 - 書きかけは `draft: true` にする

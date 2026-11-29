@@ -5,18 +5,37 @@ import type { ImageMetadata } from 'astro';
 import { Font } from 'astro:assets';
 import FallbackImage from '../assets/og-default.jpg';
 import { SITE_TITLE } from '../consts';
+import { type Alternates, type Lang, LOCALES, localizePath, X_DEFAULT_LANG } from '../i18n/ui';
 
 interface Props {
 	title: string;
 	description: string;
+	lang: Lang;
+	/** このページの各言語版のパス。hreflang に使う */
+	alternates?: Alternates;
+	/** hreflang="x-default" の案内先。省略時は英語版（なければ最初の言語版） */
+	xDefault?: string;
 	image?: ImageMetadata;
 	type?: 'website' | 'article';
 }
 
-const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const {
+	title,
+	description,
+	lang,
+	alternates = {},
+	image = FallbackImage,
+	type = 'website',
+} = Astro.props;
 
-const { title, description, image = FallbackImage, type = 'website' } = Astro.props;
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const pageTitle = title === SITE_TITLE ? title : `${title} | ${SITE_TITLE}`;
+const alternateEntries = Object.entries(alternates);
+const xDefault =
+	Astro.props.xDefault ?? alternates[X_DEFAULT_LANG] ?? alternateEntries[0]?.[1];
+const otherOgLocales = alternateEntries
+	.filter(([l]) => l !== lang)
+	.map(([l]) => LOCALES[l as Lang].og);
 ---
 
 <!-- Global Metadata -->
@@ -29,14 +48,25 @@ const pageTitle = title === SITE_TITLE ? title : `${title} | ${SITE_TITLE}`;
 	rel="alternate"
 	type="application/rss+xml"
 	title={SITE_TITLE}
-	href={new URL('rss.xml', Astro.site)}
+	href={new URL(localizePath(lang, '/rss.xml'), Astro.site)}
 />
 <meta name="generator" content={Astro.generator} />
 
 <Font cssVariable="--font-atkinson" preload />
 
-<!-- Canonical URL -->
+<!-- Canonical URL と各言語版 -->
 <link rel="canonical" href={canonicalURL} />
+{
+	alternateEntries.length > 1 &&
+		alternateEntries.map(([l, path]) => (
+			<link rel="alternate" hreflang={l} href={new URL(path, Astro.site)} />
+		))
+}
+{
+	alternateEntries.length > 1 && xDefault && (
+		<link rel="alternate" hreflang="x-default" href={new URL(xDefault, Astro.site)} />
+	)
+}
 
 <!-- Primary Meta Tags -->
 <title>{pageTitle}</title>
@@ -45,7 +75,8 @@ const pageTitle = title === SITE_TITLE ? title : `${title} | ${SITE_TITLE}`;
 <!-- Open Graph -->
 <meta property="og:type" content={type} />
 <meta property="og:site_name" content={SITE_TITLE} />
-<meta property="og:locale" content="ja_JP" />
+<meta property="og:locale" content={LOCALES[lang].og} />
+{otherOgLocales.map((l) => <meta property="og:locale:alternate" content={l} />)}
 <meta property="og:url" content={canonicalURL} />
 <meta property="og:title" content={pageTitle} />
 <meta property="og:description" content={description} />

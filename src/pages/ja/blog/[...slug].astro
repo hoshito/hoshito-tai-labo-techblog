@@ -1,0 +1,10 @@
+---
+import { getPostStaticPaths } from '../../../utils/posts';
+import PostPage from '../../../views/PostPage.astro';
+
+export const getStaticPaths = () => getPostStaticPaths('ja');
+
+const { post, alternates } = Astro.props;
+---
+
+<PostPage lang="ja" post={post} alternates={alternates} />

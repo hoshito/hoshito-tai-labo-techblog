@@ -1,0 +1,77 @@
+---
+import FormattedDate from '../components/FormattedDate.astro';
+import { alternatesFor, type Lang, useTranslations } from '../i18n/ui';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getPostPath, getPublishedPosts } from '../utils/posts';
+
+interface Props {
+	lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const posts = await getPublishedPosts(lang);
+---
+
+<BaseLayout
+	title={t('blog.title')}
+	description={t('site.description')}
+	lang={lang}
+	alternates={alternatesFor('/blog/')}
+>
+	<style>
+		.post-list {
+			list-style: none;
+			margin: 0;
+			padding: 0;
+		}
+		.post-list li {
+			padding: 1.2em 0;
+			border-bottom: 1px solid rgb(var(--gray-light));
+		}
+		.post-list a {
+			display: block;
+			text-decoration: none;
+		}
+		.post-list .title {
+			margin: 0;
+			color: rgb(var(--black));
+			font-size: 1.25em;
+			line-height: 1.4;
+		}
+		.post-list .description {
+			margin: 0.3em 0 0;
+			color: rgb(var(--gray-dark));
+			font-size: 0.9em;
+		}
+		.post-list .date {
+			margin: 0;
+			color: rgb(var(--gray));
+			font-size: 0.85em;
+		}
+		.post-list a:hover .title {
+			color: var(--accent);
+		}
+	</style>
+
+	<h1>{t('blog.title')}</h1>
+	<section>
+		{posts.length === 0 && <p>{t('home.empty')}</p>}
+		<ul class="post-list">
+			{
+				posts.map((post) => (
+					<li>
+						<a href={getPostPath(post)}>
+							<p class="date">
+								<FormattedDate date={post.data.pubDate} lang={lang} />
+								{post.data.draft && t('post.draftShort')}
+							</p>
+							<h2 class="title">{post.data.title}</h2>
+							<p class="description">{post.data.description}</p>
+						</a>
+					</li>
+				))
+			}
+		</ul>
+	</section>
+</BaseLayout>

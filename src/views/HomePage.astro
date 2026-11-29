@@ -1,0 +1,79 @@
+---
+import FormattedDate from '../components/FormattedDate.astro';
+import { SITE_TITLE } from '../consts';
+import { alternatesFor, type Lang, localizePath, useTranslations } from '../i18n/ui';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getPostPath, getPublishedPosts } from '../utils/posts';
+
+interface Props {
+	lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const recentPosts = (await getPublishedPosts(lang)).slice(0, 5);
+---
+
+<BaseLayout
+	title={SITE_TITLE}
+	description={t('site.description')}
+	lang={lang}
+	alternates={alternatesFor('/')}
+>
+	<style>
+		.lead {
+			margin-bottom: 2.5em;
+		}
+		.posts {
+			list-style: none;
+			margin: 0;
+			padding: 0;
+		}
+		.posts li {
+			padding: 1em 0;
+			border-bottom: 1px solid rgb(var(--gray-light));
+		}
+		.posts a {
+			text-decoration: none;
+		}
+		.posts .post-title {
+			display: block;
+			color: rgb(var(--black));
+			font-weight: 700;
+		}
+		.posts a:hover .post-title {
+			color: var(--accent);
+		}
+		.posts .date {
+			color: rgb(var(--gray));
+			font-size: 0.85em;
+		}
+		.more {
+			margin-top: 1.5em;
+		}
+	</style>
+
+	<h1>{SITE_TITLE}</h1>
+	<p class="lead">{t('site.description')}</p>
+
+	<h2>{t('home.recent')}</h2>
+	{
+		recentPosts.length === 0 ? (
+			<p>{t('home.empty')}</p>
+		) : (
+			<ul class="posts">
+				{recentPosts.map((post) => (
+					<li>
+						<a href={getPostPath(post)}>
+							<span class="post-title">{post.data.title}</span>
+							<span class="date">
+								<FormattedDate date={post.data.pubDate} lang={lang} />
+							</span>
+						</a>
+					</li>
+				))}
+			</ul>
+		)
+	}
+	<p class="more"><a href={localizePath(lang, '/blog/')}>{t('home.more')}</a></p>
+</BaseLayout>

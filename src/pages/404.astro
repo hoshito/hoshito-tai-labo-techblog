@@ -1,22 +1,19 @@
 ---
-import BaseHead from '../components/BaseHead.astro';
-import Footer from '../components/Footer.astro';
-import Header from '../components/Header.astro';
+// 404 ページは日英共通（どの言語の URL で見つからなくてもこのページが出る）
+import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
-<!doctype html>
-<html lang="ja">
-	<head>
-		<BaseHead title="ページが見つかりません" description="お探しのページは見つかりませんでした。" />
-		<meta name="robots" content="noindex" />
-	</head>
-	<body>
-		<Header />
-		<main>
-			<h1>404</h1>
-			<p>お探しのページは見つかりませんでした。URL が変わったか、削除された可能性があります。</p>
-			<p><a href="/">トップへ戻る</a></p>
-		</main>
-		<Footer />
-	</body>
-</html>
+<BaseLayout
+	title="404"
+	description="ページが見つかりません / Page not found"
+	lang="ja"
+	alternates={{}}
+>
+	<meta slot="head" name="robots" content="noindex" />
+	<h1>404</h1>
+	<p>お探しのページは見つかりませんでした。URL が変わったか、削除された可能性があります。</p>
+	<p><a href="/ja/">トップへ戻る</a></p>
+	<hr />
+	<p lang="en">The page you are looking for could not be found.</p>
+	<p lang="en"><a href="/en/">Back to home</a></p>
+</BaseLayout>

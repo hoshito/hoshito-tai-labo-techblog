@@ -1,12 +1,16 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
 
-type Props = HTMLAttributes<'a'>;
+type Props = HTMLAttributes<'a'> & { href: string };
 
 const { href, class: className, ...props } = Astro.props;
-const pathname = Astro.url.pathname.replace(import.meta.env.BASE_URL, '');
-const subpath = pathname.match(/[^\/]+/g);
-const isActive = href === pathname || href === '/' + (subpath?.[0] || '');
+
+// トップ（/ や /en/）は完全一致、それ以外（/blog/ など）は配下のページでも選択中にする
+const withSlash = (p: string) => (p.endsWith('/') ? p : `${p}/`);
+const current = withSlash(Astro.url.pathname);
+const target = withSlash(href);
+const isTop = target === '/' || /^\/[a-z]{2}\/$/.test(target);
+const isActive = isTop ? current === target : current.startsWith(target);
 ---
 
 <a href={href} class:list={[className, { active: isActive }]} {...props}>

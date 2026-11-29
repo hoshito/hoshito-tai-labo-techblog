@@ -1,19 +1,32 @@
 ---
 import { Image } from 'astro:assets';
-import type { CollectionEntry } from 'astro:content';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
+import { type Alternates, type Lang, useTranslations } from '../i18n/ui';
+import type { Post } from '../utils/posts';
 
-type Props = Omit<CollectionEntry<'blog'>['data'], 'draft'> & { draft?: boolean };
+type Props = Post['data'] & {
+	lang: Lang;
+	alternates: Alternates;
+};
 
-const { title, description, pubDate, updatedDate, heroImage, draft } = Astro.props;
+const { title, description, pubDate, updatedDate, heroImage, draft, lang, alternates } =
+	Astro.props;
+const t = useTranslations(lang);
 ---
 
-<html lang="ja">
+<html lang={lang}>
 	<head>
-		<BaseHead title={title} description={description} image={heroImage} type="article" />
+		<BaseHead
+			title={title}
+			description={description}
+			lang={lang}
+			alternates={alternates}
+			image={heroImage}
+			type="article"
+		/>
 		<style>
 			main {
 				width: calc(100% - 2em);
@@ -66,7 +79,7 @@ const { title, description, pubDate, updatedDate, heroImage, draft } = Astro.pro
 	</head>
 
 	<body>
-		<Header />
+		<Header lang={lang} alternates={alternates} />
 		<main>
 			<article>
 				<div class="hero-image">
@@ -74,12 +87,12 @@ const { title, description, pubDate, updatedDate, heroImage, draft } = Astro.pro
 				</div>
 				<div class="prose">
 					<div class="title">
-						{draft && <div class="draft-badge">下書き（本番には表示されません）</div>}
+						{draft && <div class="draft-badge">{t('post.draft')}</div>}
 						<div class="date">
-							<FormattedDate date={pubDate} />
+							<FormattedDate date={pubDate} lang={lang} />
 							{updatedDate && (
 								<div class="last-updated-on">
-									更新: <FormattedDate date={updatedDate} />
+									{t('post.updated')}: <FormattedDate date={updatedDate} lang={lang} />
 								</div>
 							)}
 						</div>
@@ -90,6 +103,6 @@ const { title, description, pubDate, updatedDate, heroImage, draft } = Astro.pro
 				</div>
 			</article>
 		</main>
-		<Footer />
+		<Footer lang={lang} />
 	</body>
 </html>
