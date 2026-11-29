@@ -17,3 +17,8 @@ updates:
         exclude-patterns:
           - 'astro'
           - '@astrojs/*'
+    ignore:
+      # @astrojs/check が対応する TypeScript のメジャー版が出るまで、メジャー更新は提案させない
+      # （@astrojs/check 0.9.12 の対応は ^5 || ^6。7 に上げると npm ci が失敗する）
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
